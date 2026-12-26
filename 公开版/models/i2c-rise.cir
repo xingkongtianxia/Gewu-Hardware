@@ -1,0 +1,10 @@
+I2C open-drain release, 30 to 70 percent
+* One released line. Change RP (ohms) and CB (total line capacitance).
+* Update both thresholds if VDD changes.
+.param RP=10k CB=100p
+VDD vdd 0 3.3
+Rpull vdd sda {RP}
+Cbus sda 0 {CB} IC=0
+.tran 1n 10u 0 1n UIC
+.meas tran tr3070 TRIG v(sda) VAL=0.99 RISE=1 TARG v(sda) VAL=2.31 RISE=1
+.end

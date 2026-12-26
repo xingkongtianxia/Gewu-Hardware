@@ -1,0 +1,15 @@
+Supply and return path, 100mA to 600mA load step
+* RPATH and LPATH include supply and return. CEFF is effective capacitance.
+* Vmin covers the first 8 us after the start of the current ramp.
+.param RPATH=80m LPATH=20n CEFF=4.7u
+Vsrc src 0 3.3
+Rroute src p {RPATH}
+Lroute p rail {LPATH}
+Resr rail cap 20m
+Cbulk cap 0 {CEFF}
+Iload rail 0 PULSE(0.1 0.6 2u 100n 100n 30u 70u)
+.tran 1n 20u 0 1n
+.meas tran vbefore FIND v(rail) AT=1u
+.meas tran vmin MIN v(rail) FROM=2u TO=10u
+.meas tran vlate FIND v(rail) AT=19u
+.end

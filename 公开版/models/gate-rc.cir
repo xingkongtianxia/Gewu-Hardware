@@ -1,0 +1,10 @@
+Gate charging with a fixed equivalent capacitance only
+Vdr drive 0 PULSE(0 5 10n 0.1n 0.1n 1u 2u)
+Rfast drive a 10
+Rslow drive b 30
+Ca a 0 2n
+Cb b 0 2n
+.tran 0.1n 400n
+.meas tran fast TRIG v(a) VAL=0.5 RISE=1 TARG v(a) VAL=4.5 RISE=1
+.meas tran slow TRIG v(b) VAL=0.5 RISE=1 TARG v(b) VAL=4.5 RISE=1
+.end

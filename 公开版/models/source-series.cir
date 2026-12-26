@@ -1,0 +1,16 @@
+Point-to-point lossless line, driver plus source termination
+* Change RS in ohms. 0.01 ohm approximates an unpopulated series resistance with a link.
+* TDLY is one-way delay. No clamps or package model.
+.param RS=0.01 TDLY=1n
+Vstep driver 0 PULSE(0 3.3 1n 200p 200p 40n 80n)
+Rout driver pin 20
+Rseries pin tx {RS}
+Tpcb tx 0 rx 0 Z0=50 TD={TDLY}
+Cin rx 0 3p
+Rin rx 0 1Meg
+.tran 2p 18n 0 2p
+.meas tran vpeak MAX v(rx) FROM=1n TO=18n
+.meas tran vfirst FIND v(rx) AT=3.5n
+.meas tran vsecond FIND v(rx) AT=5.5n
+.meas tran t70 WHEN v(rx)=2.31 RISE=1
+.end

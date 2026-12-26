@@ -1,0 +1,12 @@
+Upper clamp with a stiff 3.3 V return, no pin load
+Vin src 0 PWL(0 0 5m 5)
+Rin src pin 1k
+Dupper pin rail demo
+Vrail rail 0 3.3
+.model demo D(Is=1e-13 N=1)
+.temp 27
+.tran 1u 5m
+.meas tran pin2 FIND v(pin) AT=2m
+.meas tran pin5 FIND v(pin) AT=5m
+.meas tran injected FIND i(Vrail) AT=5m
+.end

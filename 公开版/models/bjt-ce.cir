@@ -1,0 +1,12 @@
+Common emitter, 10 uA bias and 5 / 20 uA positive excursions
+Vcc vcc 0 5
+Rc vcc c 2k
+Ib 0 b PWL(0 10u 1m 15u 2m 10u 3m 30u 4m 10u)
+Qdemo c b 0 demo
+.model demo NPN(Is=1e-14 BF=100 BR=1)
+.tran 1u 4m
+.meas tran vc10 FIND v(c) AT=2m
+.meas tran vc15 FIND v(c) AT=1m
+.meas tran vc30 FIND v(c) AT=3m
+.meas tran vb30 FIND v(b) AT=3m
+.end

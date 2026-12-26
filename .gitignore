@@ -1,0 +1,29 @@
+# Only the reader edition and its verification files belong in this repository.
+/*
+!/README.md
+!/CHANGELOG.md
+!/CONTRIBUTING.md
+!/LICENSE
+!/LICENSE-MIT
+!/tests/
+/tests/*
+!/tests/test_*.py
+!/公开版/
+/公开版/*
+!/公开版/*.md
+!/公开版/images/
+/公开版/images/*
+!/公开版/images/*.png
+!/公开版/models/
+/公开版/models/*
+!/公开版/models/*.cir
+
+# Local settings and generated files at any depth.
+.*
+!/.gitattributes
+!/.gitignore
+__pycache__/
+*.log
+*.raw
+*.tmp
+*~

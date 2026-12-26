@@ -1,0 +1,15 @@
+Finite DC gain amplifier and separate integrator, no rail limits
+Vsig in 0 0.4
+Eamp out 0 in fb 100k
+Rf out fb 40k
+Rg fb 0 10k
+Vstep v 0 PULSE(0 1 1m 1n 1n 3m 8m)
+Rin v sum 100k
+Cf sum ramp 10n
+Eint ramp 0 0 sum 100k
+.tran 1u 3m
+.meas tran vo FIND v(out) AT=1m
+.meas tran err PARAM='0.4-vo/5'
+.meas tran ramp1 FIND v(ramp) AT=2m
+.meas tran ramp2 FIND v(ramp) AT=3m
+.end

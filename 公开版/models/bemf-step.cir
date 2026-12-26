@@ -1,0 +1,12 @@
+Two unloaded 10k/1k dividers, input step at 1 us
+Vphase ph 0 PULSE(0 11 1u 1n 1n 1m 2m)
+Rtop1 ph a 10k
+Rbot1 a 0 1k
+Ca a 0 100n
+Rtop2 ph b 10k
+Rbot2 b 0 1k
+Cb b 0 1n
+.tran 10n 500u
+.meas tran big TRIG v(ph) VAL=5.5 RISE=1 TARG v(a) VAL=0.5 RISE=1
+.meas tran small TRIG v(ph) VAL=5.5 RISE=1 TARG v(b) VAL=0.5 RISE=1
+.end
