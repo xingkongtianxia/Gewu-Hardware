@@ -16,7 +16,6 @@ NGSPICE = os.environ.get("NGSPICE") or shutil.which("ngspice_con") or shutil.whi
 DEFAULT = ".param RP=10k CB=100p"
 # ngspice 47 参考值，时间用秒，电压用伏，电流用安。简单 RC 和直流值直接由电路计算。
 EXPECTED = {
-    "bemf-step": {"big": 6.30134e-5, "small": 6.30132e-7},
     "bjt-ce": {"vc10": 3.0, "vc15": 2.0, "vc30": 0.156782, "vb30": 0.678115},
     "diode-clip": {"pin2": 2.0, "pin5": 3.89807, "injected": 1.10193e-3},
     "gate-rc": {"fast": math.log(9) * 10 * 2e-9, "slow": math.log(9) * 30 * 2e-9},

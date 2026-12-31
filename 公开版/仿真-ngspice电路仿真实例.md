@@ -1,14 +1,13 @@
 # ngspice电路仿真实例
 
-[bemf-step.cir](models/bemf-step.cir) · [bjt-ce.cir](models/bjt-ce.cir) · [diode-clip.cir](models/diode-clip.cir) · [gate-rc.cir](models/gate-rc.cir) · [i2c-rise.cir](models/i2c-rise.cir) · [op-feedback.cir](models/op-feedback.cir) · [pdn-step.cir](models/pdn-step.cir) · [source-series.cir](models/source-series.cir)
+[bjt-ce.cir](models/bjt-ce.cir) · [diode-clip.cir](models/diode-clip.cir) · [gate-rc.cir](models/gate-rc.cir) · [i2c-rise.cir](models/i2c-rise.cir) · [op-feedback.cir](models/op-feedback.cir) · [pdn-step.cir](models/pdn-step.cir) · [source-series.cir](models/source-series.cir)
 
 ## 跑自己的参数
 
-八个 `.cir` 文件都能独立运行。在预览根目录打开 PowerShell，以下命令将网表复制到新建的临时目录并运行，在副本调整参数或元件值即可重试。若 Obsidian 隐藏了 `.cir` 附件，在文件管理器中打开 `models`。
+七个 `.cir` 文件都能独立运行。在预览根目录打开 PowerShell，以下命令将网表复制到新建的临时目录并运行，在副本调整参数或元件值即可重试。若 Obsidian 隐藏了 `.cir` 附件，在文件管理器中打开 `models`。
 
 ```powershell
-$simExe = Join-Path $env:USERPROFILE '.local/opt/ngspice/bin/ngspice_con.exe'
-if (!(Test-Path -LiteralPath $simExe)) { $simExe = (Get-Command ngspice_con -ErrorAction Stop).Source }
+$simExe = (Get-Command ngspice_con -ErrorAction Stop).Source
 $simWork = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
 Copy-Item -Path 'models/*.cir' -Destination $simWork.FullName
 Set-Location -LiteralPath $simWork.FullName
@@ -27,7 +26,7 @@ Select-String -Path i2c.log,pdn.log,series.log -Pattern 'tr3070|vbefore|vmin|vla
 在上一节创建的临时目录继续运行。下面是 2026-12-25 本机 ngspice 批处理的测量值。重新跑时，先读网表的激励与测量时刻，再看每行等号右侧的 SI 单位值。
 
 ~~~powershell
-foreach ($experiment in 'diode-clip','bjt-ce','gate-rc','bemf-step','op-feedback') {
+foreach ($experiment in 'diode-clip','bjt-ce','gate-rc','op-feedback') {
     & $simExe -n -b -o "$experiment.log" "$experiment.cir"
     Select-String -Path "$experiment.log" -Pattern '^\w+\s+=|error|failed|warning'
 }
@@ -38,12 +37,9 @@ foreach ($experiment in 'diode-clip','bjt-ce','gate-rc','bemf-step','op-feedback
 | diode-clip.cir · [钳位](模电-01-半导体与二极管.md) | 0～5 V 斜坡经 1 kΩ 到 pin，二极管接固定 3.3 V | 输入 2 V 时跟随，5 V 时脚上 3.898 V，注入 1.102 mA。理想电源吸走电流，换浮动轨才有抬升 |
 | bjt-ce.cir · [共射](模电-02-BJT的放大与饱和.md) | 基流从 10 到 15 µA 再回落，第二次冲到 30 µA，量 c、b | 3 V → 2 V → 3 V，第二次 c 仅 0.1568 V，b 为 0.6781 V，BC 正偏。BF=100、BR=1 的结模型自行求解饱和压降，手算 0.2 V 为近似 |
 | gate-rc.cir · [栅极](模电-03-MOSFET驱动与损耗.md) | 5 V 阶跃经 10 或 30 Ω 给 2 nF 充电，量 10% 到 90% | 43.94 和 131.83 ns，吻合 $RC\ln9$。固定电容没有栅漏耦合，观察米勒平台需换完整开关模型 |
-| bemf-step.cir · [过零](项目-无感电调的启动抖动.md) | 输入跳到 11 V，10 kΩ / 1 kΩ 分压，100 nF 与 1 nF 各量半幅 | 63.0134 和 0.630132 µs，对应 $R_{th}C\ln2$。真实电机过零还包含斜坡与换相残余 |
 | op-feedback.cir · [反馈](模电-05-运放与反馈.md)、[积分](模电-07-反相求和与积分器.md) | 两个独立受控源增益均为十万，同相支路输入 0.4 V，积分支路在 1 ms 跳至 1 V | 前者 1.99990 V、差约 20 µV。后者在 2、3 ms 分别为 −0.999985、−1.99996 V。受控源无电源轨限制，可复现斜率，饱和另按实际摆幅判断 |
 
 ## I²C 上拉能否保留 10 kΩ
-
-原理图记录里，DPS310 的 SDA、SCL 各有 10 kΩ 上拉。另一条接 H2 的总线要单独确认模块带的上拉。每根线分别计算，只有接到同一电压、同一根线的上拉才并联。
 
 **快速模式下，10 kΩ 对应约 35.4 pF 的上升时间预算。** 对 3.3 V 被动上拉，从 0.99 V 到 2.31 V 计时。令 `RP` 为等效上拉、`CB` 为该线的引脚、走线、连接器、线缆和测量探头总电容。电容从零开始充电，文件仅模拟释放后的上升沿。[i2c-rise.cir](models/i2c-rise.cir)
 
@@ -62,7 +58,7 @@ foreach ($experiment in 'diode-clip','bjt-ce','gate-rc','bemf-step','op-feedback
 
 ![i2c-rise](images/i2c-rise.png)
 
-**板上怎么选。** 先在最远接收脚测 30% 到 70% 时间和低电平。已知上拉时可用 `CB ≈ tr/(0.8473 × RP)` 估计带探头的总电容。例如测得 500 ns、10 kΩ，可倒推出约 59 pF，快速模式要求等效上拉至多约 6 kΩ。换候选值后重测低电平和边沿。主动上拉、总线缓冲器或电平转换器会改变充电过程，分段看波形。项目实际电容和速率仍待测。
+**板上怎么选。** 先在最远接收脚测 30% 到 70% 时间和低电平。已知上拉时可用 `CB ≈ tr/(0.8473 × RP)` 估计带探头的总电容。例如测得 500 ns、10 kΩ，可倒推出约 59 pF，快速模式要求等效上拉至多约 6 kΩ。换候选值后重测低电平和边沿。主动上拉、总线缓冲器或电平转换器会改变充电过程，分段看波形。实际电容和速率需测量确认。
 
 ## 负载一开电压就掉
 
